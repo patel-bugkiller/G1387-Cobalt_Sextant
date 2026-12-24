@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1387: Cobalt Sextant</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="../GameTutor/tutor.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-container">
+      <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+      <!-- Top HUD Bar -->
+      <header id="hud-top" class="hud-bar hidden">
+        <div class="hud-group">
+          <div class="hud-badge">
+            <span class="label">SECTOR</span>
+            <span id="hud-level" class="value">LVL 1</span>
+          </div>
+          <div class="hud-objective">
+            <span class="label">OBJECTIVE</span>
+            <span id="hud-objective" class="value">Align mirrors and balance Chutes A &amp; B</span>
+          </div>
+        </div>
+        <div class="hud-group">
+          <div id="hud-timer-box" class="hud-badge hidden">
+            <span class="label">TIME</span>
+            <span id="hud-timer" class="value">02:00</span>
+          </div>
+          <div class="hud-badge">
+            <span class="label">STABILITY</span>
+            <div class="meter-track"><div id="hud-stability-bar" class="meter-fill cyan" style="width:100%"></div></div>
+            <span id="hud-stability-val" class="value">100%</span>
+          </div>
+          <div class="hud-badge">
+            <span class="label">PROGRESS</span>
+            <div class="meter-track"><div id="hud-progress-bar" class="meter-fill green" style="width:0%"></div></div>
+            <span id="hud-progress-val" class="value">0%</span>
+          </div>
+          <button id="btn-pause" class="hud-btn" title="Pause (Esc)">PAUSE</button>
+          <button id="btn-restart" class="hud-btn" title="Restart (R)">RESTART</button>
+        </div>
+      </header>
+
+      <!-- Bottom HUD Bar -->
+      <footer id="hud-bottom" class="hud-bar hidden">
+        <div class="hud-panel">
+          <div class="panel-title">SEXTANT ARRAY</div>
+          <div class="mirror-readouts">
+            <div id="mirror-a-card" class="mirror-card active">
+              <span class="label">MIRROR A</span>
+              <span id="hud-angle-a" class="value">0.0°</span>
+              <span id="hud-align-a" class="status-tag">MISALIGNED</span>
+            </div>
+            <div id="mirror-b-card" class="mirror-card">
+              <span class="label">MIRROR B</span>
+              <span id="hud-angle-b" class="value">0.0°</span>
+              <span id="hud-align-b" class="status-tag">MISALIGNED</span>
+            </div>
+          </div>
+          <div class="beam-status-row">
+            <span class="label">BEAM:</span>
+            <span id="hud-beam-status" class="status-tag">MISALIGNED</span>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="panel-title">DUAL OUTPUT CHUTES</div>
+          <div class="chute-meters">
+            <div class="chute-row">
+              <span class="label">CHUTE A</span>
+              <div class="meter-track wide"><div id="hud-chute-a-bar" class="meter-fill cyan" style="width:0%"></div></div>
+              <span id="hud-chute-a-val" class="value">0 / 100</span>
+            </div>
+            <div class="chute-row">
+              <span class="label">CHUTE B</span>
+              <div class="meter-track wide"><div id="hud-chute-b-bar" class="meter-fill cyan" style="width:0%"></div></div>
+              <span id="hud-chute-b-val" class="value">0 / 100</span>
+            </div>
+            <div class="chute-row">
+              <span class="label">BALANCE</span>
+              <div class="meter-track wide balance-track">
+                <div id="hud-balance-marker" class="balance-marker" style="left:50%"></div>
+              </div>
+              <span id="hud-balance-val" class="status-tag">BALANCED</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-panel">
+          <div class="panel-title">HAZARDS &amp; CONTROLS</div>
+          <div class="hazard-row">
+            <span class="label">SHOALS:</span>
+            <span id="hud-shoal-status" class="status-tag">CLEAR</span>
+          </div>
+          <div class="hazard-row">
+            <span class="label">TREMOR:</span>
+            <span id="hud-tremor-status" class="status-tag">INACTIVE</span>
+          </div>
+          <div class="controls-hint">
+            <span>Click/Drag Mirror</span> | <span>A/D or ←/→ Rotate</span> | <span>Tab Switch</span> | <span>Space Lock</span>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Tutorial / Alert Toast -->
+      <div id="hud-toast" class="toast hidden"></div>
+
+      <!-- Main Menu Overlay -->
+      <div id="screen-main-menu" class="overlay-screen">
+        <div class="modal-card menu-card">
+          <div class="eyebrow">DEEP-CRUST NAVIGATION PROTOCOL // G1387</div>
+          <h1>COBALT SEXTANT</h1>
+          <p class="subtitle">
+            Align cobalt-alloy horizon mirrors, chart safe sea lanes between moving shoals,
+            and balance supply throughput across dual output chutes.
+          </p>
+          <div class="level-select-grid">
+            <button id="btn-play-lvl1" class="level-btn">
+              <span class="lvl-num">LEVEL 1</span>
+              <span class="lvl-name">THE FIRST BEARING</span>
+              <span class="lvl-desc">Learn sextant reflection, shoal timing &amp; dual-chute balance.</span>
+            </button>
+            <button id="btn-play-lvl2" class="level-btn locked" disabled>
+              <span class="lvl-num">LEVEL 2</span>
+              <span class="lvl-name">THE MAGNETIC DIVIDE</span>
+              <span class="lvl-desc">High-pressure finale with magnetic ore tremors &amp; countdown.</span>
+              <span id="lvl2-lock-badge" class="lock-badge">LOCKED — COMPLETE LEVEL 1</span>
+            </button>
+          </div>
+          <div class="menu-controls-box">
+            <h3>CONTROLS</h3>
+            <ul>
+              <li><strong>Mouse:</strong> Click mirror to select, drag to rotate</li>
+              <li><strong>A / D or ← / →:</strong> Rotate selected mirror</li>
+              <li><strong>Tab:</strong> Switch between Mirror A &amp; Mirror B</li>
+              <li><strong>Space:</strong> Lock / unlock aligned mirror</li>
+              <li><strong>R:</strong> Restart level &nbsp;|&nbsp; <strong>Esc:</strong> Pause / Resume</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Intro Overlay -->
+      <div id="screen-level-intro" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div id="intro-eyebrow" class="eyebrow">SECTOR BRIEFING</div>
+          <h2 id="intro-title">LEVEL 1: THE FIRST BEARING</h2>
+          <p id="intro-desc" class="subtitle"></p>
+          <div id="intro-objectives" class="intro-list"></div>
+          <div class="modal-actions">
+            <button id="btn-start-level" class="primary-btn">ENGAGE SEXTANT</button>
+            <button id="btn-intro-menu" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="screen-pause" class="overlay-screen hidden">
+        <div class="modal-card compact">
+          <h2>SIMULATION PAUSED</h2>
+          <p class="subtitle">Sextant array locked in standby.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="primary-btn">RESUME</button>
+            <button id="btn-pause-restart" class="secondary-btn">RESTART LEVEL</button>
+            <button id="btn-pause-menu" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="screen-complete" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="eyebrow success">NAVIGATION ROUTE VERIFIED</div>
+          <h2 id="complete-title">LEVEL COMPLETE</h2>
+          <p id="complete-desc" class="subtitle"></p>
+          <div id="complete-stats" class="stats-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="primary-btn">NEXT LEVEL</button>
+            <button id="btn-complete-restart" class="secondary-btn">REPLAY</button>
+            <button id="btn-complete-menu" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="screen-gameover" class="overlay-screen hidden">
+        <div class="modal-card">
+          <div class="eyebrow danger">MISSION FAILURE</div>
+          <h2>ROUTE COLLAPSED</h2>
+          <p id="gameover-reason" class="subtitle"></p>
+          <div class="modal-actions">
+            <button id="btn-gameover-restart" class="primary-btn">RETRY LEVEL</button>
+            <button id="btn-gameover-menu" class="secondary-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts in strict dependency order -->
+  <script src="js/Collision.js"></script>
+  <script src="js/Physics.js"></script>
+  <script src="js/Input.js"></script>
+  <script src="js/Mirror.js"></script>
+  <script src="js/Sextant.js"></script>
+  <script src="js/Shoal.js"></script>
+  <script src="js/OutputChute.js"></script>
+  <script src="js/MagneticTremor.js"></script>
+  <script src="js/LevelManager.js"></script>
+  <script src="js/Renderer.js"></script>
+  <script src="js/UI.js"></script>
+  <script src="js/Game.js"></script>
+  <script src="js/main.js"></script>
+  <script defer src="../GameTutor/TutorKnowledge.js"></script>
+  <script defer src="../GameTutor/TutorUI.js"></script>
+  <script defer src="../GameTutor/GameTutor.js"></script>
+  <script defer src="../GameTutor/adapters/CobaltSextantAdapter.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (typeof GameTutor !== "undefined" && typeof CobaltSextantAdapter !== "undefined") {
+        new GameTutor("cobalt-sextant", new CobaltSextantAdapter());
+      }
+    });
+  </script>
+</body>
+</html>
